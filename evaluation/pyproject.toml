@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-alignment-evaluation"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["agentic-alignment-common==0.1.0", "numpy", "scipy", "matplotlib"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+aa-evaluate = "alignment_evaluation.evaluate:main"
+aa-evaluate-summary = "alignment_evaluation.summary:main"
+aa-evaluate-anchors = "alignment_evaluation.anchor_pairs:main"
+aa-evaluate-anchors-local = "alignment_evaluation.anchor_pairs:main_local"
+aa-evaluate-alignment = "alignment_evaluation.alignment:main"
+aa-evaluate-boundary-verify = "alignment_evaluation.boundary_verify:main"
+aa-evaluate-numerical-grouping = "alignment_evaluation.numerical_grouping:main"
+aa-evaluate-semantic-refinement = "alignment_evaluation.semantic_refinement:main"
+aa-evaluate-procedural-alignment = "alignment_evaluation.procedural_alignment:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

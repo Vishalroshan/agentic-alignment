@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-alignment-qwen-descriptions"
+version = "0.1.0"
+description = "Visual observations: VLM comparison experiment and Qwen3.5-9B observation cache"
+requires-python = ">=3.10"
+# Model libraries (torch, transformers, bitsandbytes, qwen-vl-utils, decord) live in the per-model
+# environments described in the README; dino_embeddings provides the activity-region code.
+dependencies = ["numpy", "opencv-python", "pillow"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+aa-vlm-compare = "qwen_descriptions.compare:main"
+aa-vlm-report = "qwen_descriptions.report:main"
+aa-qwen-describe = "qwen_descriptions.observe:main"
+aa-qwen-describe-report = "qwen_descriptions.observe_report:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

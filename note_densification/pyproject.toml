@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-alignment-note-densification"
+version = "0.1.0"
+description = "Expected intervention signatures and step relationships from reviewed operative-note steps (Qwen3.5-9B, text only)"
+requires-python = ">=3.10"
+# Inference reuses qwen_descriptions' Qwen3.5-9B runner: run in the vlm_qwen35 environment.
+dependencies = ["agentic-alignment-common==0.1.0"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+aa-densify-notes = "note_densification.densify:main"
+aa-densify-notes-v2 = "note_densification.v2:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

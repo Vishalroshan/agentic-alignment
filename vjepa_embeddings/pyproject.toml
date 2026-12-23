@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-alignment-vjepa-embeddings"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["agentic-alignment-common==0.1.0", "numpy", "opencv-python", "torch"]
+
+[project.optional-dependencies]
+test = ["pytest", "scipy"]
+
+[project.scripts]
+tti-embed = "vjepa_embeddings.extract:main"
+aa-vjepa = "vjepa_embeddings.extract:main"
+aa-vjepa-export = "vjepa_embeddings.export:main"
+aa-vjepa-compare = "vjepa_embeddings.compare:main"
+aa-vjepa-register = "vjepa_embeddings.register:main"
+aa-vjepa-prepare = "vjepa_embeddings.prepare:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

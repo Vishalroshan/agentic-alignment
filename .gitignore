@@ -1,0 +1,37 @@
+# Code only: no data, outputs, weights or model responses are ever committed.
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv*/
+build/
+dist/
+.env
+data/
+outputs/
+results/
+media/
+checkpoints/
+third_party/
+work/
+logs/
+*.log
+# data-like files anywhere in the tree
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.npz
+*.npy
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.json
+*.jsonl
+*.csv
+*.txt

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-alignment-numerical-grouping"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["agentic-alignment-common==0.1.0", "numpy", "matplotlib"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+aa-numerical-grouping = "numerical_grouping.run:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

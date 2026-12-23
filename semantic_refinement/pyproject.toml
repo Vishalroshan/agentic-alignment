@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-alignment-semantic-refinement"
+version = "0.1.0"
+description = "Qwen3.5-9B text-only signature, consistency checking and refinement of micro-clip groupings"
+requires-python = ">=3.10"
+# Reuses alignment_reasoning's observation parsing and qwen_descriptions' Qwen3.5-9B runner: vlm_qwen35 env.
+dependencies = ["agentic-alignment-common==0.1.0", "numpy", "matplotlib"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+aa-semantic-refinement = "semantic_refinement.run:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

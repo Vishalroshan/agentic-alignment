@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-alignment-reasoning"
+version = "0.1.0"
+description = "Atomic-interval evidence retrieval and Qwen3.5-9B text-only step compatibility scoring"
+requires-python = ">=3.10"
+# Scoring reuses qwen_descriptions' Qwen3.5-9B runner, so it runs in the vlm_qwen35 environment.
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+aa-evidence = "alignment_reasoning.evidence:main"
+aa-compat = "alignment_reasoning.compat:main"
+aa-boundary-verify = "alignment_reasoning.boundary_verify:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

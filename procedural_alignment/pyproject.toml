@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-alignment-procedural-alignment"
+version = "0.1.0"
+description = "Group-to-step compatibility, soft-order sequential alignment and note-guided refinement (Qwen3.5-9B, text only)"
+requires-python = ">=3.10"
+# Reuses semantic_refinement (signatures, cache, evidence rendering) and qwen_descriptions' Qwen3.5-9B runner: vlm_qwen35 env.
+dependencies = ["agentic-alignment-common==0.1.0", "numpy", "matplotlib"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+aa-procedural-alignment = "procedural_alignment.run:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
