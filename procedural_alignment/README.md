@@ -1,4 +1,12 @@
-# Procedural alignment
+# Procedural alignment (stage 9)
+
+- **Purpose:** Assigns refined video groups to note steps (Qwen compatibility + ordered dynamic programming), with one note-guided merge/split round; V3 staged reasoning and tool agent; Opus workspace exporters.
+- **Inputs:** semantic refinement outputs, Qwen descriptions, note steps
+- **Outputs:** `compatibility.json`, `alignments.json`, `refinements.json`, `final_segmentation.json`
+- **Usage:** `aa-procedural-alignment --case case_a`
+- **Status:** v1/v2 run on real cases; V3 experimental (pilot / smoke test)
+
+## Details
 
 Refined video groups → operative-note alignment → note-guided group refinement. Text only: Qwen3.5-9B reads
 cached group signatures and clip observations and the documented steps. No images, video, embeddings,

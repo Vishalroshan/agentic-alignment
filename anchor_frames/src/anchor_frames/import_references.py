@@ -12,7 +12,7 @@ segment links, which stay where they are.
 
 Timing: proxy frame f of clip k is clip frame 2f (proxies keep every 2nd 30 FPS frame),
 recording frame = clip_001 offset + frames of clips before k + 2f (offset and clip lengths
-from scripts/verify_timelines.py), V-JEPA frame = recording frame - source_offset_frames
+from microclips/verify_timelines.py), V-JEPA frame = recording frame - source_offset_frames
 of outputs/<case>/vjepa/v1/timeline.json. Ground truth is never read.
 """
 import argparse

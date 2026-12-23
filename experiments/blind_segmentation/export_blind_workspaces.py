@@ -1,6 +1,6 @@
 """Export isolated, evidence-only workspaces for a blind agentic segmentation experiment.
 
-    python scripts/export_blind_workspaces.py --cases case_a case_b \
+    python experiments/blind_segmentation/export_blind_workspaces.py --cases case_a case_b \
         --out agentic_segmentation_blind --admin agentic_segmentation_blind_admin
 
 Writes A0_numerical/, A1_semantic/ and A2_note_guided/ (each self-contained: README.md, DATA_DICTIONARY.md,

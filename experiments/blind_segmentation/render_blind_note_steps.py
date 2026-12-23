@@ -1,6 +1,6 @@
 """Single-configuration review video for a note-guided run: the agent's segments with their operative-note steps.
 
-    conda run -n tis_seg python scripts/render_blind_note_steps.py case_B A2_note_guided
+    conda run -n tis_seg python experiments/blind_segmentation/render_blind_note_steps.py case_B A2_note_guided
     -> outputs/<case>/evaluation/blind_v1/review_A2_note_steps.mp4   (needs evaluate_blind.py first)
 
 Video 1280x720; right panel lists the reviewed operative-note steps with the agent's alignment status, the steps

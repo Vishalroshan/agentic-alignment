@@ -1,4 +1,12 @@
-# Note densification
+# Note densification (stage 8b)
+
+- **Purpose:** Expands each note step into an expected visual signature, grounded in quotes from the note.
+- **Inputs:** `note_steps/v1/{note.txt, steps_reviewed.json}`
+- **Outputs:** `outputs/<case>/note_densification/{v1,v2}/`
+- **Usage:** `aa-densify-notes --case case_a`; `aa-densify-notes-v2 --case case_a`
+- **Status:** run on real cases; used by v1 alignment only
+
+## Details
 
 Turns each reviewed operative-note step into an expected intervention signature for later comparison with
 video-group signatures (`semantic_refinement`). Text only, with Qwen3.5-9B through `qwen_descriptions`' loader

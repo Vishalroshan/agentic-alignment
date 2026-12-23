@@ -1,4 +1,12 @@
-# Visual observations
+# Qwen descriptions (stage 5)
+
+- **Purpose:** Structured, timestamped text descriptions of every clip by Qwen3.5-9B (frames + temporal changes), cached once.
+- **Inputs:** `data/<case>/clips/` and the anchor frames
+- **Outputs:** `outputs/<case>/qwen_descriptions/v1/observations.jsonl`
+- **Usage:** `aa-qwen-describe --cases case_a`, `aa-qwen-describe-report RUN_DIR`
+- **Status:** run on real cases (GPU)
+
+## Details
 
 Future standalone project for visual observations of surgical video. It holds two parts:
 - the observation pipeline, which uses Qwen3.5-9B to build a reusable cache of timestamped descriptions for every event clip;

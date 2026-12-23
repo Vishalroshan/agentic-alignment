@@ -1,6 +1,6 @@
 """Evaluate frozen semantic refinements against annotated step boundaries, next to their numerical starts.
 
-    aa-evaluate-semantic-refinement case_a    # -> outputs/<case>/evaluation/semantic_grouping_v1/
+    aa-evaluate-semantic-refinement case_a    # -> outputs/<case>/evaluation/semantic_refinement_v1/
 
 Run only after `aa-semantic-refinement` has frozen refined_groupings.json (hash checked against its manifest).
 Per start: P/R/F1 of the original and refined boundaries, and the effect of each revision applied alone to
@@ -105,7 +105,7 @@ def main():
     a = p.parse_args()
     for case in a.cases:
         res = evaluate(case, a.outputs, a.data, a.alignment, a.run)
-        out = Path(a.outputs) / case / "evaluation" / f"semantic_grouping_{a.run}"
+        out = Path(a.outputs) / case / "evaluation" / f"semantic_refinement_{a.run}"
         os.makedirs(out, exist_ok=True)
         write_json(res, out / "evaluation.json")
         (out / "evaluation.md").write_text(markdown(res))

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Rebuild one continuous processed video from complete event clips (lossless).
 
-    python scripts/reconstruct_from_clips.py case_d [--offset-frames 10]
+    python microclips/reconstruct_from_clips.py case_d [--offset-frames 10]
 
 Writes data/<case>/processed/<case>.mp4 (ffmpeg concat demuxer, stream copy, no audio)
 and data/<case>/processed/timeline.json (alignment_common timeline v1), then verifies:
@@ -12,7 +12,7 @@ and data/<case>/processed/timeline.json (alignment_common timeline v1), then ver
   - clip junctions: grey-thumbnail jump across each junction relative to the median
     consecutive-frame change in the 30 frames around it (a cut/gap shows as a spike).
 `--offset-frames` (processed frame 0 = that frame of the original recording) must come
-from an independent check such as scripts/verify_timelines.py. Reads no annotations.
+from an independent check such as microclips/verify_timelines.py. Reads no annotations.
 """
 import argparse
 import glob
@@ -133,7 +133,7 @@ def main():
                        provenance={"reconstructed_from": os.path.abspath(os.path.join(a.data, a.case, "clips")),
                                    "method": "ffmpeg concat demuxer, -c copy, video only",
                                    "clip_spans": spans,
-                                   "offset_check": "scripts/verify_timelines.py"})
+                                   "offset_check": "microclips/verify_timelines.py"})
     json.dump(tl, open(os.path.join(out_dir, "timeline.json"), "w"), indent=1)
     json.dump(report, open(os.path.join(out_dir, "reconstruction_report.json"), "w"), indent=1)
     print(json.dumps({k: v for k, v in report.items() if k != "junctions"}, indent=1))

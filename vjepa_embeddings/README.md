@@ -1,6 +1,14 @@
-# V-JEPA extraction
+# V-JEPA embeddings (stage 2a)
 
-Install `common` and this project from the parent directory in your working V-JEPA environment: `python -m pip install --no-deps -e ./common -e ./vjepa`. Requires NumPy, OpenCV, Torch and the external V-JEPA 2.1 checkout's dependencies (timm, einops). Tests require pytest and scipy. See root README for commands. This module does not import or invoke boundary proposals.
+- **Purpose:** Per-clip V-JEPA 2.1 video embeddings (motion/appearance trajectories over time).
+- **Inputs:** `data/<case>/clips/` (+ instrument masks from `aa-vjepa-prepare`) or one continuous video
+- **Outputs:** a cache directory: `units.json`, `timeline.json`, `emb/<unit>.npz`
+- **Usage:** `aa-vjepa --video VIDEO --repo $VJEPA_REPO --checkpoint $VJEPA_CKPT --out-dir outputs/<case>/vjepa/v1`, or `--masks-run DIR` built by `aa-vjepa-prepare` (exact runs: `scripts/run_vjepa_and_boundaries.sh`)
+- **Status:** run on real cases (GPU)
+
+## Details
+
+Install `common` and this project from the parent directory in your working V-JEPA environment: `python -m pip install --no-deps -e ./common -e ./vjepa_embeddings`. Requires NumPy, OpenCV, Torch and the external V-JEPA 2.1 checkout's dependencies (timm, einops). Tests require pytest and scipy. See root README for commands. This module does not import or invoke boundary proposals.
 
 Source: `src/vjepa_embeddings/` — `encoder.py` loads the encoder; `video.py` decodes clips and masks; `tokens.py` implements token geometry and frame sampling; `fov.py` estimates the FOV circle/crop for direct video and computes the legacy single-video FOV mask; `extract.py` handles inference and CLI; `register.py` links an existing legacy cache under `outputs/` with provenance; `cache.py` re-exports the shared cache reader; `compare.py` validates against legacy output; `ranges.py` pools arbitrary time spans; `export.py` optionally writes a generic trajectory NPZ. Frozen geometry is in `constants.py`.
 

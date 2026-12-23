@@ -1,4 +1,12 @@
-# Boundary proposals
+# Boundary proposals (stage 2b)
+
+- **Purpose:** Candidate step boundaries from V-JEPA trajectories: RBF-MMD change score between 16 s windows, then NMS.
+- **Inputs:** a V-JEPA cache and its `timeline.json`
+- **Outputs:** `boundary_scores.csv`, `boundary_peaks.csv`, `inference_manifest.json`
+- **Usage:** `aa-boundaries --case case_a --cache outputs/case_a/vjepa/v1 --out-dir outputs/case_a/boundary_proposals/v1`
+- **Status:** run on real cases (CPU)
+
+## Details
 
 Independent CPU Python project. Install from root with `python -m pip install --no-deps -e ./common -e ./boundary_proposals` after installing NumPy (and matplotlib for `--plot`). No Torch, OpenCV or V-JEPA model required. `aa-boundaries --help` describes inputs.
 

@@ -1,4 +1,12 @@
-# Operative notes
+# Note steps (stage 8a)
+
+- **Purpose:** Ordered list of surgical steps extracted from the operative note by Qwen, then reviewed.
+- **Inputs:** the operative-note PDF
+- **Outputs:** `outputs/<case>/note_steps/<run>/steps_reviewed.json`
+- **Usage:** `aa-note-steps --cases case_a`
+- **Status:** run on real cases (v1; v2 = `extract_v2`)
+
+## Details
 
 Future standalone project that extracts a chronologically ordered list of surgical steps from each dictated operative-note PDF. Each step carries its anatomical target, actions, instruments, spatial details, expected anatomical change, video observability and supporting source passages.
 

@@ -1,4 +1,12 @@
-# Micro-clip grouping
+# Numerical grouping (stage 6)
+
+- **Purpose:** Over-segmented groups of consecutive clips from V-JEPA and DINO change scores (CPD, agglomerative and DP variants).
+- **Inputs:** V-JEPA cache, anchors, DINO similarities, timeline checks
+- **Outputs:** `microclip_index.json`, `groupings.json`, edge-score CSVs
+- **Usage:** `aa-numerical-grouping --case case_a`
+- **Status:** run on real cases (CPU); only `dp:vjepa+dino` is passed on
+
+## Details
 
 Independent CPU project. It is the numerical grouping stage of the sequential architecture: micro-clips → **numerical grouping** → description consistency → group refinement → note alignment.
 

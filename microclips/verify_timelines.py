@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Image-based check that data/<case>/clips/ tile data/<case>/raw/<case>.mp4.
 
-    python scripts/verify_timelines.py [--out outputs/timeline_checks/v1] case_e case_b ...
+    python microclips/verify_timelines.py [--out outputs/timeline_checks/v1] case_e case_b ...
 
 Reads no annotations. Per case it decodes every clip and every decodable raw frame to
 small grey thumbnails, then reports:

@@ -1,7 +1,7 @@
 """Minimal review video for a note-guided run: video, operative-note steps (current ones highlighted), and
 GT / fixed / unconstrained bands. No captions or banners; a short yellow flash marks each predicted cut.
 
-    conda run -n tis_seg python scripts/render_blind_note_steps_clean.py case_B A2_note_guided
+    conda run -n tis_seg python experiments/blind_segmentation/render_blind_note_steps_clean.py case_B A2_note_guided
     -> outputs/<case>/evaluation/blind_v1/review_A2_note_steps_clean.mp4   (needs evaluate_blind.py first)
 """
 import json

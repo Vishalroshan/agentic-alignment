@@ -1,4 +1,12 @@
-# Evaluation
+# Evaluation (stage 10)
+
+- **Purpose:** Scores frozen predictions against the step annotations. The only code that reads annotations.
+- **Inputs:** frozen stage outputs, `data/<case>/ground_truth/steps.json`, `configs/*.json`
+- **Outputs:** `outputs/<case>/evaluation/<stage>_<run>/`
+- **Usage:** `aa-evaluate-procedural-alignment case_a` (one command per stage, below)
+- **Status:** run on real cases (CPU)
+
+## Details
 
 Independent CPU project and the only stage that reads ground truth. Install with `python -m pip install --no-deps -e ./common -e ./evaluation` (needs NumPy, SciPy, matplotlib). It reads proposal artifacts (`boundary_peaks.csv`, `boundary_scores.csv`, `inference_manifest.json`), optionally a V-JEPA cache for embedding counts, and `ground_truth/steps.json` (+ `clip_steps.csv`). It never feeds anything back into candidate generation.
 
@@ -11,14 +19,14 @@ Metrics (internal step boundaries; optimal one-to-one matching): candidate recal
 - `across_event`: different event clips, same step;
 - `boundary`: the anchors lie in different steps.
 
-It reports, for each feature, pair counts and missing pairs, median and IQR of distance and time gap, and the ROC-AUC of distance for boundary vs within-step pairs. As time-gap checks, it also reports the same AUC computed from the time gap alone, the Spearman correlation between distance and time gap inside steps, and the AUC within label-free time-gap tertiles. It chooses no thresholds. Cases that are not `verified` get no metrics. Outputs: `outputs/<case>/evaluation/anchor_similarity_v1/evaluation.json` and `outputs/anchor_similarity_evaluation_v1.json` (per case, plus pooled verified cases).
+It reports, for each feature, pair counts and missing pairs, median and IQR of distance and time gap, and the ROC-AUC of distance for boundary vs within-step pairs. As time-gap checks, it also reports the same AUC computed from the time gap alone, the Spearman correlation between distance and time gap inside steps, and the AUC within label-free time-gap tertiles. It chooses no thresholds. Cases that are not `verified` get no metrics. Outputs: `outputs/<case>/evaluation/dino_embeddings_v1/evaluation.json` and `outputs/dino_embeddings_evaluation_v1.json` (per case, plus pooled verified cases).
 
 `aa-evaluate-anchors-local` joins the v1 (full, anatomy) and v2 (local) consecutive distances for verified cases and evaluates three pair subsets:
 - all pairs;
 - pairs with both full and anatomy;
 - the common subset where all three are valid.
 
-For each subset it reports the summary above plus leave-one-surgery-out logistic regressions. The models use the time gap, a distance, or both, standardised on the training surgeries, with a fixed L2 penalty of 1 that is not tuned. Each held-out surgery gets its own AUC, and the out-of-fold scores are also pooled. The common subset additionally reports AUCs restricted to pairs whose two anchors both have `history` activity. Outputs: `outputs/<case>/dino_embeddings/v2/evaluation_summary.json` and `outputs/anchor_similarity_evaluation_v2.json`.
+For each subset it reports the summary above plus leave-one-surgery-out logistic regressions. The models use the time gap, a distance, or both, standardised on the training surgeries, with a fixed L2 penalty of 1 that is not tuned. Each held-out surgery gets its own AUC, and the out-of-fold scores are also pooled. The common subset additionally reports AUCs restricted to pairs whose two anchors both have `history` activity. Outputs: `outputs/<case>/dino_embeddings/v2/evaluation_summary.json` and `outputs/dino_embeddings_evaluation_v2.json`.
 
 `aa-evaluate-summary` writes the consolidated markdown table across cases. Tests: `python -m pytest -q evaluation/tests`.
 
@@ -60,7 +68,7 @@ Run after `aa-numerical-grouping`. It refuses to score a `groupings.json` whose 
 - **Oracle:** recall of all clip edges at each tolerance, and the nearest edge per GT boundary.
 - **Consensus classes:** how many consensus, ambiguous, minority and unsupported edges lie within 1 / 3 s of a GT boundary.
 
-Outputs: `outputs/<case>/evaluation/microclip_grouping_v1/{evaluation.json, evaluation.md}`.
+Outputs: `outputs/<case>/evaluation/numerical_grouping_v1/{evaluation.json, evaluation.md}`.
 
 ## Semantic grouping (`aa-evaluate-semantic-refinement`)
 
@@ -68,7 +76,7 @@ Run after `aa-semantic-refinement`. It refuses a `refined_groupings.json` whose 
 - P/R/F1 at 1/3/5/10 s for the original numerical boundaries and the refined ones;
 - the ΔF1 of each revision (merge or split) applied alone to the original boundaries, with its distance to the nearest GT boundary.
 
-Outputs: `outputs/<case>/evaluation/semantic_grouping_v1/{evaluation.json, evaluation.md}`.
+Outputs: `outputs/<case>/evaluation/semantic_refinement_v1/{evaluation.json, evaluation.md}`.
 
 ## Procedural alignment (`aa-evaluate-procedural-alignment`)
 

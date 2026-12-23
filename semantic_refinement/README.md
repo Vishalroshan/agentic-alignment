@@ -1,4 +1,12 @@
-# Semantic grouping
+# Semantic refinement (stage 7)
+
+- **Purpose:** Qwen reads the descriptions of each group and of each junction and merges or splits groups under fixed rules.
+- **Inputs:** numerical grouping outputs and Qwen descriptions
+- **Outputs:** `refined_groupings.json`, `signatures.json`, `comparisons.json`
+- **Usage:** `aa-semantic-refinement --case case_a`
+- **Status:** run on real cases (GPU, text only)
+
+## Details
 
 Description aggregation, consistency checking and refinement of the numerical micro-clip groupings
 (`numerical_grouping`). Text only: Qwen3.5-9B reads cached clip observations. No images, video, operative

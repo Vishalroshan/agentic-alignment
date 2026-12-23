@@ -1,4 +1,12 @@
-# Anchor similarity
+# DINO embeddings (stage 4)
+
+- **Purpose:** DINOv2 appearance features of the anchor frames (whole view, anatomy only, operated region) and their similarities.
+- **Inputs:** `outputs/<case>/anchor_frames/v1/`
+- **Outputs:** `outputs/<case>/dino_embeddings/{v1,v2}/` (features, similarities)
+- **Usage:** `aa-dino-embeddings case_a`; `aa-dino-embeddings-local case_a`
+- **Status:** run on real cases (GPU)
+
+## Details
 
 Independent GPU project. Computes static DINOv2 similarity between the imported Run C anchor frames. It reads no annotations, does not combine scores and chooses no thresholds. Install from the root with `python -m pip install --no-deps -e ./dino_embeddings` (needs NumPy, OpenCV, torch and matplotlib; on this machine use `tis_seg`).
 
@@ -7,7 +15,7 @@ aa-dino-embeddings                 # case_b case_c case_a case_d
 aa-dino-embeddings case_d --outputs outputs --device cuda --batch-size 16
 ```
 
-**Model.** The `tissue_segmentation` DINOv2 is `dinov2_vitb14_reg`, loaded through `torch.hub` from the local cache `~/.cache/torch/hub/facebookresearch_dinov2_main` (offline, with weights in `~/.cache/torch/hub/checkpoints/`). The model is loaded once per process and inference runs in batches of 16. Preprocessing is the same as `core/tissue_regions.py`:
+**Model.** The DINOv2 model (the one the tracking code uses) is `dinov2_vitb14_reg`, loaded through `torch.hub` from the local cache `~/.cache/torch/hub/facebookresearch_dinov2_main` (offline, with weights in `~/.cache/torch/hub/checkpoints/`). The model is loaded once per process and inference runs in batches of 16. Preprocessing is the same as `core/tissue_regions.py`:
 - Crop the image to the square bounding box of the view circle.
 - Resize it to 644 px with `INTER_AREA`, giving a 46 × 46 grid of 14 px patches.
 - Apply ImageNet normalisation.

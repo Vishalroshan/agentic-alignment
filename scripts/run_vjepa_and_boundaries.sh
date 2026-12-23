@@ -2,11 +2,11 @@
 # v1 run for all five cases: exact commands behind outputs/<case>/{vjepa,boundary_proposals,evaluation}/v1.
 #
 #   conda activate tis_seg          # torch + OpenCV + numpy/scipy/matplotlib
-#   bash scripts/run_v1.sh STAGE    # STAGE: link | validate | vjepa | boundaries | evaluate | all
+#   bash scripts/run_vjepa_and_boundaries.sh STAGE    # STAGE: link | validate | vjepa | boundaries | evaluate | all
 #
 # Prerequisites (one-off, see README): data/<case>/ layout; data/case_d/processed/ from
-#   python scripts/reconstruct_from_clips.py case_d
-# and the image-based offset check python scripts/verify_timelines.py.
+#   python microclips/reconstruct_from_clips.py case_d
+# and the image-based offset check python microclips/verify_timelines.py.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

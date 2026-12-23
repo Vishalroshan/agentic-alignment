@@ -1,6 +1,6 @@
 """Ground-truth evaluation of blind-workspace predictions (admin side; never write results into a workspace).
 
-    conda run -n tis_seg python scripts/evaluate_blind.py case_B A1_semantic A2_note_guided
+    conda run -n tis_seg python experiments/blind_segmentation/evaluate_blind.py case_B A1_semantic A2_note_guided
     -> outputs/<case>/evaluation/blind_v1/{evaluation.json, report.md}
 
 Boundaries: optimal one-to-one matching at +/-1/3/5/10 s (alignment_evaluation.metrics.match), per-GT nearest

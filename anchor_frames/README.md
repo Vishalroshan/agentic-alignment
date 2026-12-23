@@ -1,6 +1,14 @@
-# Anchor frames
+# Anchor frames (stage 3)
 
-Independent CPU project. Imports the existing Run C reference frames from `tissue_segmentation` as anchors; it runs no model, selects no reference and adds no fallback anchors. Install from root with `python -m pip install --no-deps -e ./common -e ./anchor_frames` (needs NumPy and OpenCV). Ground truth and step-labelled folders are never read.
+- **Purpose:** Representative frames per clip, chosen by instrument/tissue tracking (`tracking/`), imported into one anchors file.
+- **Inputs:** the tracking run's outputs (`$ANCHOR_TRACKING_ROOT/results`) and `data/<case>/clips/`
+- **Outputs:** `outputs/<case>/anchor_frames/<run>/{anchors.json, frames/, tool_masks/}`
+- **Usage:** `bash tracking/scripts/run_C_clips_b.sh` (GPU), then `aa-anchor-frames case_a`
+- **Status:** run on real cases
+
+## Details
+
+Independent CPU project. Imports the reference frames chosen by the tracking run (`tracking/`, "Run C") as anchors; it runs no model, selects no reference and adds no fallback anchors. Install from root with `python -m pip install --no-deps -e ./common -e ./anchor_frames` (needs NumPy and OpenCV). Ground truth and step-labelled folders are never read.
 
 ```bash
 aa-anchor-frames                     # every case under data/ with Run C results (case_e has none)

@@ -1,6 +1,6 @@
 """Evaluate frozen micro-clip grouping hypotheses against annotated step boundaries.
 
-    aa-evaluate-numerical-grouping case_a    # -> outputs/<case>/evaluation/microclip_grouping_v1/
+    aa-evaluate-numerical-grouping case_a    # -> outputs/<case>/evaluation/numerical_grouping_v1/
 
 Run only after `aa-numerical-grouping` has written groupings.json and its manifest; the
 SHA-256 scored is checked against the manifest's frozen hash and recorded. Nothing is
@@ -122,7 +122,7 @@ def main():
     a = p.parse_args()
     for case in a.cases:
         res = evaluate(case, a.outputs, a.data, a.alignment, a.run)
-        out = Path(a.outputs) / case / "evaluation" / f"microclip_grouping_{a.run}"
+        out = Path(a.outputs) / case / "evaluation" / f"numerical_grouping_{a.run}"
         os.makedirs(out, exist_ok=True)
         write_json(res, out / "evaluation.json")
         (out / "evaluation.md").write_text(markdown(res))

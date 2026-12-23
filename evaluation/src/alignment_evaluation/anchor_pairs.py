@@ -112,7 +112,7 @@ def evaluate_case(case, outputs, data, alignment, run="v1"):
     res = {"case": case, "metrics_reported": True, "alignment_status": status,
            "anchors": int(len(feats["anchor_id"])), "full_feature_missing": int((~feats["full_valid"]).sum()),
            "anatomy_feature_missing": int((~feats["anatomy_valid"]).sum()), **summarise(pairs)}
-    out = os.path.join(outputs, case, "evaluation", f"anchor_similarity_{run}")
+    out = os.path.join(outputs, case, "evaluation", f"dino_embeddings_{run}")
     os.makedirs(out, exist_ok=True)
     json.dump(dict(res, pairs=pairs), open(os.path.join(out, "evaluation.json"), "w"), indent=1)
     return res, pairs
@@ -222,7 +222,7 @@ def main_local():
     p.add_argument("--run", default="v2")
     a = p.parse_args()
     res = evaluate_local(a.cases, a.outputs, a.data, a.alignment, a.run)
-    path = os.path.join(a.outputs, f"anchor_similarity_evaluation_{a.run}.json")
+    path = os.path.join(a.outputs, f"dino_embeddings_evaluation_{a.run}.json")
     json.dump(res, open(path, "w"), indent=1)
     print(path)
 
@@ -240,7 +240,7 @@ def main():
         per[c], pairs = evaluate_case(c, a.outputs, a.data, a.alignment, a.run)
         pooled += pairs
     res = {"cases": per, "pooled_verified": summarise(pooled) if pooled else None}
-    path = os.path.join(a.outputs, f"anchor_similarity_evaluation_{a.run}.json")
+    path = os.path.join(a.outputs, f"dino_embeddings_evaluation_{a.run}.json")
     json.dump(res, open(path, "w"), indent=1)
     print(path)
 

@@ -1,9 +1,17 @@
-# Sequence alignment
+# Sequence alignment (superseded)
+
+- **Purpose:** Strict ordered DP alignment of note steps to the earlier-reasoning intervals.
+- **Inputs:** earlier-reasoning outputs
+- **Outputs:** `outputs/<case>/sequence_alignment/v1/`
+- **Usage:** `aa-align --cases case_a`
+- **Status:** superseded
+
+## Details
 
 Strict ordered alignment of the reviewed operative-note steps to the video by dynamic programming. NumPy only; reads no annotations.
 
 ```bash
-python -m pip install --no-deps -e ./sequence_alignment
+python -m pip install --no-deps -e ./experiments/sequence_alignment
 aa-align --cases case_a case_b   # -> outputs/<case>/sequence_alignment/v1/{predictions.json, boundary_evidence.json}
 ```
 

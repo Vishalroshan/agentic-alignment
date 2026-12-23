@@ -1,6 +1,6 @@
 """Side-by-side review video of two blind segmentations against the ground truth (local only; no audio).
 
-    conda run -n tis_seg python scripts/render_blind_review.py case_B A1_semantic A2_note_guided
+    conda run -n tis_seg python experiments/blind_segmentation/render_blind_review.py case_B A1_semantic A2_note_guided
     -> outputs/<case>/evaluation/blind_v1/review_side_by_side.mp4   (needs evaluate_blind.py first)
 
 Left pane = first configuration, right pane = second; same video frame in both. Each pane shows the agent's

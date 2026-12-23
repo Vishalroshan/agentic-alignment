@@ -231,7 +231,7 @@ def run(case, outputs="outputs", run_name="v1", generate=None, notes_run="v1", v
         "prompts": {n: sha256(PROMPTS / f"{n}.md") for n in ("compat_v1", "merge_v1", "split_v1")},
         "model": llm.meta or "all responses from cache (model not loaded in this run)",
         "parameters": params(), "notes_run": notes_run, "variants": list(variants), "step_ab_resolutions": resolved,
-        "stats": {"requests_used": len(reqs), "from_semantic_grouping_cache": len(used & (sg_keys - own_keys)),
+        "stats": {"requests_used": len(reqs), "from_semantic_refinement_cache": len(used & (sg_keys - own_keys)),
                   "generated_this_run": len(set(llm.cache) - own_keys - sg_keys),
                   "generate_s": round(sum(r.get("generate_s", 0) for r in reqs), 1),
                   "input_tokens": sum(r.get("input_tokens", 0) for r in reqs),

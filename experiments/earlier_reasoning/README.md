@@ -1,10 +1,18 @@
-# Reasoning
+# Earlier reasoning (superseded)
+
+- **Purpose:** First text-only approach: evidence intervals cut at V-JEPA candidates and Qwen step-compatibility scores. Its evidence helpers are still imported by semantic refinement.
+- **Inputs:** boundary proposals, Qwen descriptions, note steps
+- **Outputs:** `outputs/<case>/reasoning/v1/`
+- **Usage:** `aa-evidence`, `aa-compat`
+- **Status:** superseded
+
+## Details
 
 Evidence retrieval and text-only step compatibility for the alignment pipeline. It reads no annotations.
 
 ```bash
 conda activate vlm_qwen35          # scoring reuses qwen_descriptions' Qwen3.5-9B runner
-python -m pip install --no-deps -e ./reasoning
+python -m pip install --no-deps -e ./experiments/earlier_reasoning
 aa-evidence --cases case_a case_b  # CPU -> outputs/<case>/reasoning/v1/evidence.json
 aa-compat --cases case_a case_b    # GPU -> outputs/<case>/reasoning/v1/{compat.json, compat_requests.jsonl}
 ```

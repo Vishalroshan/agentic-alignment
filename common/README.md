@@ -1,4 +1,12 @@
-# Common artifact interfaces (v1)
+# Shared timeline and cache library (used by every stage)
+
+- **Purpose:** Timeline, V-JEPA cache and trajectory readers/validators shared by the stages. No model logic.
+- **Inputs:** library only
+- **Outputs:** library only
+- **Usage:** imported by the stage packages
+- **Status:** used in all runs
+
+## Details
 
 Install the small `alignment_common` package with each standalone stage. NumPy is the only runtime dependency. It owns the legacy processed timeline and readers, not any model logic.
 

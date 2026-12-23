@@ -22,9 +22,13 @@ Outputs: `results/clips_b/<case>/{proxy,tool_masks}/` (step 1) and `results/foot
 
 ## Requirements
 
-GPU; OpenCV, NumPy, SciPy, scikit-image, PyTorch. **SAM3** (instrument masks; Meta "SAM License", install and download
-the weights yourself, `SAM3_CKPT`), **CoTracker3** (point tracking, loaded through `torch.hub`
-`facebookresearch/co-tracker`). Neither is included.
+GPU; OpenCV, NumPy, SciPy, scikit-image, PyTorch. External models, none included (install and download yourself):
+- **SAM3** (step 1 instrument masks; Meta "SAM License"): the `sam3` package, weights at `SAM3_CKPT`.
+- **SAM2.1** `sam2.1_hiera_large` (tissue prompts in the footprint step; Apache 2.0): repository at `SAM2_REPO`, with
+  its `checkpoints/` folder.
+- **CoTracker3** (point tracking; CC BY-NC 4.0): `torch.hub` `facebookresearch/co-tracker`.
+- **DINOv2** `dinov2_vitb14_reg` and the depth head `dinov2_vitb14_dd` (NYU) (tissue regions; Apache 2.0): `torch.hub`
+  `facebookresearch/dinov2`.
 
 ## Files
 

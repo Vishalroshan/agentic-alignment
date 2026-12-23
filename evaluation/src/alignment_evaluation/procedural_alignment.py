@@ -76,7 +76,7 @@ def evaluate(case, outputs="outputs", data="data", alignment="configs/ground_tru
             rows.append({"start": st, "version": name, "n_boundaries": len(b), "scores": scores(b, gt)})
     configs = []
     for c in seg["configs"]:
-        r = ref[c["id"]]
+        r = ref.get(c["id"], {"applied": []})      # "+fixed" configs: no refinement round
         init = {x["edge"]: x["recording_time_s"] for x in c["initial"]["boundaries"]}
         fin = [x["recording_time_s"] for x in c["final"]["boundaries"]]
         variants = {}

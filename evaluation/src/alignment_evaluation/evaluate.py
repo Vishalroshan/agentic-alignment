@@ -201,7 +201,7 @@ def main():
     p.add_argument("--out-dir", required=True)
     p.add_argument("--cache", help="V-JEPA cache, for embedding counts")
     p.add_argument("--clip-steps", help="ground_truth/clip_steps.csv (default: next to --steps)")
-    p.add_argument("--timeline-check", help="scripts/verify_timelines.py output for this case")
+    p.add_argument("--timeline-check", help="microclips/verify_timelines.py output for this case")
     p.add_argument("--previous", help="previous boundary run directory to compare against")
     a = p.parse_args()
     cs = a.clip_steps or os.path.join(os.path.dirname(a.steps), "clip_steps.csv")
