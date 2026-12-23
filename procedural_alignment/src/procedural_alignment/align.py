@@ -56,15 +56,16 @@ def emissions(assessments, steps):
     return {s: (assessments or {}).get(s, {}).get("score", 0.0) for s in steps}
 
 
-def trans(m, b):
+def trans(m, b, skip=SKIP_COST, back=BACK_COST):
     """Order prior from last matched step m (0 = none yet) to step b."""
     if b >= m:
-        return -SKIP_COST * max(0, b - m - 1)
-    return -BACK_COST
+        return -skip * max(0, b - m - 1)
+    return -back
 
 
-def align(E, steps):
-    """Soft-order Viterbi. E: list (per group, chronological) of {step: emission}.
+def align(E, steps, null=NULL_SCORE, skip=SKIP_COST, back=BACK_COST, free_start=False):
+    """Soft-order Viterbi. E: list (per group, chronological) of {step: emission}; an optional key None overrides the
+    unmatched score `null` for that group. free_start: the sequence may begin after any step (a window of a video).
 
     Labels are a step or None (unmatched). State = last matched step. Consecutive groups may share a step, steps may
     be skipped or revisited. Returns (labels, total, per-group {label: best total with that label forced})."""
@@ -74,11 +75,11 @@ def align(E, steps):
     n = len(E)
 
     def moves(m, e):
-        yield None, m, NULL_SCORE
+        yield None, m, e.get(None, null)
         for b in steps:
-            yield b, b, trans(m, b) + e[b]
+            yield b, b, trans(m, b, skip, back) + e[b]
 
-    fwd = [{m: (0.0 if m == 0 else NEG) for m in states}]
+    fwd = [{m: (0.0 if m == 0 or free_start else NEG) for m in states}]
     for e in E:
         nxt = {m: NEG for m in states}
         for m, v in fwd[-1].items():
@@ -101,7 +102,8 @@ def align(E, steps):
             for lab, m2, w in moves(m, E[i]):
                 best[lab] = max(best.get(lab, NEG), v + w + bwd[i + 1][m2])
         forced.append(best)
-    labels, m = [], 0                           # decode: earliest-step / unmatched tie-breaks are deterministic
+    labels = []                                 # decode: earliest-step / unmatched tie-breaks are deterministic
+    m = next(m for m in states if fwd[0][m] != NEG and abs(fwd[0][m] + bwd[0][m] - total) < 1e-9)
     for i in range(n):
         v = fwd[i][m]
         for lab, m2, w in moves(m, E[i]):

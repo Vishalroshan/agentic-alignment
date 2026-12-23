@@ -1,17 +1,15 @@
-# Agentic surgical step alignment — version v2-matched-evidence
+# Agentic surgical step alignment — version v3-qwen-reasoning (experimental)
 
 Aligns the steps documented in an operative note with segments of the endoscopic surgery video.
 
-**Changes from v1:**
-- Note-step extraction (`note_steps`, prompt `extract_v2`) keeps local anaesthetic infiltration and nasal packing
-  as steps; v1 had excluded them although they are documented and visible.
-- Fair model comparison: the Claude Opus workspace (`procedural_alignment/opus/export_workspace_v2.py`) now contains
-  exactly the evidence texts Qwen's alignment prompts were built from (checked by rebuilding every Qwen prompt and
-  comparing hashes). In v1, Opus had received more evidence than Qwen.
-- A fixed alignment mode: exactly one contiguous video segment per documented step, in note order, next to the flexible
-  alignment (steps may be unmatched, repeated or uncertain).
-- Review videos (`scripts/render_alignment_review.py`), including a version showing only the final one-segment-per-step
-  result.
+**Changes from v2 (all experimental, not validated):**
+- Staged reasoning (`procedural_alignment/.../staged_reasoning.py`, `staged_rules.py`): the alignment is broken into
+  small Qwen tasks (clip-event verification, claim challenge, boundary screening, pairwise step comparison) whose
+  answers a deterministic decoder combines. Run on a pilot window only.
+- Tool-calling agent (`tool_agent.py`): Qwen performs the Opus workspace task itself, reading evidence through tools
+  and keeping a persistent working document. Smoke-tested only.
+- Three one-off experiments (`procedural_alignment/.../experiments/`): effect of global context, prompt formats, and
+  whether the whole task fits one request.
 
 Folders follow the pipeline: `microclips` (1), `vjepa_embeddings` and `boundary_proposals` (2), `anchor_frames` (3),
 `dino_embeddings` (4), `qwen_descriptions` (5), `numerical_grouping` (6), `semantic_refinement` (7), `note_steps` and
