@@ -34,7 +34,7 @@ seconds ([Synthetic example](#synthetic-example)).
 
 | # | stage | folder | what it does | status |
 |---|---|---|---|---|
-| 1 | micro-clips | [`microclips/`](microclips/) | the video as ordered short clips; generation is external ([re_qwen](https://github.com/thrawn737/re_qwen/tree/master)); timeline checks here | experiments used provided event clips (see [Limitations](#limitations)) |
+| 1 | micro-clips | [`microclips/`](microclips/) | the video as ordered short clips; generation is external ([re_qwen](https://github.com/thrawn737/re_qwen/tree/master)); timeline checks here | experiment clips made with re_qwen (see [Limitations](#limitations)) |
 | 2 | V-JEPA embeddings | [`vjepa_embeddings/`](vjepa_embeddings/) | V-JEPA 2.1 video features over time | run on real cases |
 | 2 | boundary proposals | [`boundary_proposals/`](boundary_proposals/) | RBF-MMD change score between 16 s windows, candidate boundaries | run on real cases |
 | 3 | anchor frames | [`anchor_frames/`](anchor_frames/) | representative frames per clip from instrument (SAM3) and tissue tracking (CoTracker3, SAM2, optical flow) | run on real cases |
@@ -186,10 +186,9 @@ All tests run on a CPU without model weights. Tests that need a real case's outp
 
 ## Limitations
 
-- **Micro-clips.** The experiments used event clips that were provided with the videos, not clips produced by the
-  re_qwen tool-tracking segmentation. Where clip edges coincide with annotated step changes, they leak boundary
-  information to every later stage. Automatic micro-clip generation has not been run or validated inside this
-  pipeline.
+- **Micro-clips.** The experiment clips were produced with the external re_qwen tool-tracking segmentation. That
+  code is not part of this repository, and the clip edges were not evaluated on their own (for example, against
+  annotated step changes). Every later stage depends on them.
 - **Few cases.** Development used a handful of surgeries; prompts and rules were developed mainly on one case. No
   result here is a validated performance estimate. The v2 alignment has not yet been evaluated against annotations,
   and v3 is a pilot.
@@ -210,4 +209,5 @@ transcripts, model checkpoints and third-party code. Clinical data and derived a
 
 ## License
 
-Not yet chosen (see [`LICENSE`](LICENSE)). Third-party models keep their own licenses (table above).
+MIT (see [`LICENSE`](LICENSE)). The license covers this repository's code only. Third-party models keep their own
+licenses (table above): CoTracker3 is non-commercial (CC BY-NC 4.0), and SAM3 has its own Meta license.

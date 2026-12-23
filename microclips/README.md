@@ -11,8 +11,8 @@ Qwen2.5-VL-3B to detect surgical tools frame by frame and writes the start and e
 (`clip_<video>.txt`); `group_with_adaptive_b.py` samples frames within the clips. It runs in its own environments
 with its own models (see that repository). Cut the video at those frames to obtain `clip_NNN.mp4` files.
 
-The clips used in the experiments so far were provided as event clips. Where clip edges came from step annotations,
-they carry information about step boundaries; results on such clips must be read with that in mind.
+The clips used in the experiments were produced with re_qwen. Its segmentation was not evaluated on its own in this
+project (for example, clip edges against annotated step changes).
 
 ## Scripts here
 
