@@ -112,6 +112,28 @@ def align(E, steps):
     return labels, total, forced
 
 
+def align_fixed(E, steps):
+    """Exactly one contiguous, non-empty run of groups per step, in note order (no unmatched groups or steps).
+
+    Maximises the summed emissions. Returns (labels, total), or (None, None) when there are fewer groups than steps."""
+    steps, n = sorted(steps), len(E)
+    K, NEG = len(steps), float("-inf")
+    if n < K:
+        return None, None
+    V, B = [[NEG] * K for _ in range(n)], [[0] * K for _ in range(n)]
+    V[0][0] = E[0][steps[0]]
+    for i in range(1, n):
+        for j in range(K):
+            stay, adv = V[i - 1][j], V[i - 1][j - 1] if j else NEG
+            B[i][j] = j if stay >= adv else j - 1
+            V[i][j] = max(stay, adv) + E[i][steps[j]]
+    labels, j = [], K - 1
+    for i in range(n - 1, -1, -1):
+        labels.append(steps[j])
+        j = B[i][j]
+    return labels[::-1], V[n - 1][K - 1]
+
+
 def alignment_doc(groups, E, steps, gkey):
     labels, total, forced = align(E, steps)
     rows = []

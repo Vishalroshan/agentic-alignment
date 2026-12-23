@@ -18,8 +18,8 @@ def resolve_ab(text, a, b):
     return re.sub(r"\bStep ([AB])\b", lambda m: f"step {a if m.group(1) == 'A' else b}", text)
 
 
-def load_original(outputs, case):
-    steps = json.load(open(Path(outputs) / case / "note_steps" / "v1" / "steps_reviewed.json"))["steps"]
+def load_original(outputs, case, notes_run="v1"):
+    steps = json.load(open(Path(outputs) / case / "note_steps" / notes_run / "steps_reviewed.json"))["steps"]
     out = {}
     for s in steps:
         lines = [f"Step {s['step_id']}: {s['step_name']}",
@@ -76,10 +76,12 @@ def load_v2(outputs, case):
     return out, resolved
 
 
-def load_notes(outputs, case):
-    """{variant: {step_id: {name, text}}}, Step A/B resolutions, input paths."""
-    v2, resolved = load_v2(outputs, case)
+def load_notes(outputs, case, notes_run="v1", variants=("original", "v2")):
+    """{variant: {step_id: {name, text}}}, Step A/B resolutions, input paths (only the requested variants)."""
     o = Path(outputs) / case
-    return ({"original": load_original(outputs, case), "v2": v2}, resolved,
-            {"steps_reviewed": o / "note_steps" / "v1" / "steps_reviewed.json",
-             "alignment_ready": o / "note_densification" / "v2" / "alignment_ready.json"})
+    notes, resolved = {"original": load_original(outputs, case, notes_run)}, []
+    paths = {"steps_reviewed": o / "note_steps" / notes_run / "steps_reviewed.json"}
+    if "v2" in variants:    # densified from the v1 steps
+        notes["v2"], resolved = load_v2(outputs, case)
+        paths["alignment_ready"] = o / "note_densification" / "v2" / "alignment_ready.json"
+    return {v: notes[v] for v in variants}, resolved, paths

@@ -1,6 +1,7 @@
 """Operative-note alignment and note-guided refinement of semantically refined video groups (Qwen3.5-9B, text only).
 
     aa-procedural-alignment --case case_a    # vlm_qwen35 env -> outputs/<case>/procedural_alignment/v1/
+    aa-procedural-alignment --case case_a --run v2 --notes-run v2 --variants original   # v2: extract_v2 steps only
 
 Four configurations: {cpd:vjepa (9 groups), dp:vjepa+dino (23 groups)} x {original steps, V2 densified notes}.
 Per configuration:
@@ -10,6 +11,8 @@ Per configuration:
   3. one note-guided refinement round: merge review of nominated neighbours (prompts/merge_v1.md) and split review
      of groups compatible with several steps (prompts/split_v1.md); revisions need cited observed frames;
   4. fresh signatures (semantic_refinement signature_v1) and compatibility for modified groups only; final alignment.
+  5. "+fixed" config per configuration: the same groups and compatibility decoded with exactly one contiguous
+     segment per documented step, in note order (align.align_fixed; no extra requests).
 Every request is cached by prompt hash; semantic_refinement's cache is read (never written) so unchanged signatures are
 not regenerated. No annotations, evaluation outputs, images or video are read; no embeddings are extracted.
 """
@@ -27,7 +30,7 @@ from . import align as AL
 from .notes import load_notes
 
 PROMPTS = Path(__file__).resolve().parents[2] / "prompts"
-STARTS = ("cpd:vjepa", "dp:vjepa+dino")
+STARTS = ("dp:vjepa+dino",)   # semantic_refinement v1 passes on only this start (v1 alignment also ran cpd:vjepa)
 VARIANTS = ("original", "v2")
 FROZEN = ("compatibility.json", "alignments.json", "refinements.json", "final_segmentation.json")
 
@@ -39,6 +42,17 @@ def template(name):
 
 def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def edge_lines(ctx, g):
+    """Change lines between consecutive clips of a group, as given to the split prompt."""
+    el = []
+    for k in range(1, len(g)):
+        n = ctx["edges"][ctx["pos"][g[k - 1]]]
+        d = "unavailable" if n["dino_change_pct"] is None else f"{n['dino_change_pct']:.0%}"
+        el.append(f"c{k}|c{k + 1}: motion-feature change {n['vjepa_k2_pct']:.0%}"
+                  + (" (few samples)" if n["vjepa_insufficient"] else "") + f"; anatomy-appearance change {d}")
+    return el
 
 
 class Aligner:
@@ -90,12 +104,7 @@ class Aligner:
     def split(self, g, steps, variant):
         text, labels, level = render_group(self.ctx, g)
         pos, edges = self.ctx["pos"], self.ctx["edges"]
-        el = []
-        for k in range(1, len(g)):
-            n = edges[pos[g[k - 1]]]
-            d = "unavailable" if n["dino_change_pct"] is None else f"{n['dino_change_pct']:.0%}"
-            el.append(f"c{k}|c{k + 1}: motion-feature change {n['vjepa_k2_pct']:.0%}"
-                      + (" (few samples)" if n["vjepa_insufficient"] else "") + f"; anatomy-appearance change {d}")
+        el = edge_lines(self.ctx, g)
         prompt = (self.tpl["split_v1"].replace("{{STEPS}}", "\n\n".join(self.notes[variant][s]["text"] for s in steps))
                   .replace("{{N_CLIPS}}", str(len(g))).replace("{{DURATION}}", f"{self.A.span(g)['duration_s']:.1f}")
                   .replace("{{EVIDENCE}}", text).replace("{{EDGES}}", "\n".join(el)))
@@ -122,6 +131,31 @@ class Aligner:
                 "boundaries": [{"edge": self.ctx["pos"][g[-1]], "time_s": c[self.ctx["pos"][g[-1]] + 1]["start_s"],
                                 "recording_time_s": c[self.ctx["pos"][g[-1]] + 1]["rec_start_s"]} for g in groups[:-1]]}
 
+    def fixed(self, c):
+        """The same groups and compatibility as config c, decoded with exactly one contiguous segment per step."""
+        out = {"id": c["id"] + "+fixed", "start": c["start"], "notes": c["notes"], "derived_from": c["id"],
+               "refinement": c["refinement"]}
+        steps = set(self.notes[c["notes"]])
+        for ph in ("initial", "final"):
+            groups = [g["clips"] for g in c[ph]["segmentation"]["groups"]]
+            E = [AL.emissions(self.compat(g, c["notes"])["assessments"], steps) for g in groups]
+            labels, total = AL.align_fixed(E, steps)
+            if labels is None:
+                raise SystemExit(f"{c['id']} {ph}: {len(groups)} groups < {len(steps)} steps; fixed decode impossible")
+            runs, rows = [], []
+            for g, s in zip(groups, labels):
+                if rows and rows[-1]["step"] == s:
+                    runs[-1] = runs[-1] + g
+                else:
+                    runs.append(list(g))
+                    rows.append({"step": s, "ambiguous": False})
+            out[ph] = {"alignment": {"total_score": round(total, 3), "decode": "one contiguous segment per step",
+                                     "groups": [{"group": gkey(g), "step": s, "emission": e[s], "alternatives": [],
+                                                 "ambiguous": False} for g, s, e in zip(groups, labels, E)],
+                                     "unmatched_groups": [], "unmatched_steps": []},
+                       "segmentation": self.segmentation(runs, rows)}
+        return out
+
     def configure(self, start, groups, variant):
         init, assess = self.alignment(groups, variant)
         merges = [dict(self.merge(groups[i], groups[i + 1], s, variant), index=i)
@@ -145,13 +179,13 @@ class Aligner:
                                "modified_groups": sorted(after - before)}}
 
 
-def run(case, outputs="outputs", run_name="v1", generate=None):
+def run(case, outputs="outputs", run_name="v1", generate=None, notes_run="v1", variants=VARIANTS):
     o = Path(outputs) / case
     out = o / "procedural_alignment" / run_name
     out.mkdir(parents=True, exist_ok=True)
     sg_dir = o / "semantic_refinement" / "v1"
     ctx = load(case, outputs)
-    notes, resolved, note_paths = load_notes(outputs, case)
+    notes, resolved, note_paths = load_notes(outputs, case, notes_run, variants)
     llm = LLM(out / "requests.jsonl", generate)
     sg_cache = sg_dir / "requests.jsonl"
     own_keys, sg_keys = set(llm.cache), set()
@@ -165,16 +199,18 @@ def run(case, outputs="outputs", run_name="v1", generate=None):
     configs = []
     for start in STARTS:
         groups = [g["clips"] for g in sg[start]["refined"]["groups"]]
-        for v in VARIANTS:
+        for v in variants:
             print(f"{case} {start} + {v}: {len(groups)} groups", flush=True)
             configs.append(al.configure(start, groups, v))
+            configs.append(al.fixed(configs[-1]))
     write_json({"case": case, "score_map": AL.SCORE, "variants": {v: {k[1]: r for k, r in al.compat_cache.items()
-                                                                       if k[0] == v} for v in VARIANTS}},
+                                                                       if k[0] == v} for v in variants}},
                out / "compatibility.json")
     write_json({"case": case, "parameters": params(), "configs": [
         {k: c[k] for k in ("id", "start", "notes")} | {"initial": c["initial"]["alignment"], "final": c["final"]["alignment"]}
         for c in configs]}, out / "alignments.json")
-    write_json({"case": case, "configs": [{k: c[k] for k in ("id", "start", "notes")} | c["refinement"] for c in configs]},
+    write_json({"case": case, "configs": [{k: c[k] for k in ("id", "start", "notes")} | c["refinement"] for c in configs
+                                          if "derived_from" not in c]},
                out / "refinements.json")
     write_json({"case": case, "time_axis": "processed (V-JEPA) seconds unless prefixed recording_", "configs": [
         {k: c[k] for k in ("id", "start", "notes")} | {"initial": c["initial"]["segmentation"],
@@ -194,7 +230,7 @@ def run(case, outputs="outputs", run_name="v1", generate=None):
                                                 sg_dir / "signatures.json", sg_cache]},
         "prompts": {n: sha256(PROMPTS / f"{n}.md") for n in ("compat_v1", "merge_v1", "split_v1")},
         "model": llm.meta or "all responses from cache (model not loaded in this run)",
-        "parameters": params(), "step_ab_resolutions": resolved,
+        "parameters": params(), "notes_run": notes_run, "variants": list(variants), "step_ab_resolutions": resolved,
         "stats": {"requests_used": len(reqs), "from_semantic_grouping_cache": len(used & (sg_keys - own_keys)),
                   "generated_this_run": len(set(llm.cache) - own_keys - sg_keys),
                   "generate_s": round(sum(r.get("generate_s", 0) for r in reqs), 1),
@@ -225,8 +261,10 @@ def main():
     p.add_argument("--case", required=True)
     p.add_argument("--outputs", default="outputs")
     p.add_argument("--run", default="v1")
+    p.add_argument("--notes-run", default="v1", help="note_steps run whose steps_reviewed.json is the original variant")
+    p.add_argument("--variants", nargs="+", default=list(VARIANTS), choices=VARIANTS)
     a = p.parse_args()
-    run(a.case, a.outputs, a.run)
+    run(a.case, a.outputs, a.run, notes_run=a.notes_run, variants=tuple(a.variants))
 
 
 if __name__ == "__main__":

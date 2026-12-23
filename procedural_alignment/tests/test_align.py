@@ -98,6 +98,10 @@ def test_end_to_end_scripted(tmp_path):
     assert {p: p.stat().st_mtime for p in (ROOT / "semantic_refinement" / "v1").iterdir()} == before
     # merges cite no shown frame -> rejected; splits at c2 of every nominated multi-clip group are applied
     for c in configs:
+        if "derived_from" in c:      # +fixed: one contiguous segment per documented step
+            n_steps = len(json.load(open(ROOT / "note_steps" / "v1" / "steps_reviewed.json"))["steps"])
+            assert c["initial"]["segmentation"]["n_groups"] == c["final"]["segmentation"]["n_groups"] == n_steps
+            continue
         assert not any(m["accepted"] for m in c["refinement"]["merge_review"])
         assert all(s["accepted"] for s in c["refinement"]["split_review"])
         assert c["final"]["segmentation"]["n_groups"] == c["initial"]["segmentation"]["n_groups"] + len(
@@ -112,3 +116,10 @@ def test_end_to_end_scripted(tmp_path):
     n = len(calls)
     run("case_a", tmp_path, "t", generate)                   # rerun: everything cached
     assert len(calls) == n
+
+
+def test_align_fixed_one_run_per_step_in_order():
+    E = [{1: 2, 2: 0, 3: 0}, {1: 0, 2: -2, 3: 2}, {1: 0, 2: 2, 3: 0}, {1: 0, 2: 0, 3: 2}]
+    labels, total = AL.align_fixed(E, {1, 2, 3})
+    assert labels == [1, 1, 2, 3] and total == 6          # group 2 prefers step 3 but must precede step 2
+    assert AL.align_fixed(E[:2], {1, 2, 3}) == (None, None)

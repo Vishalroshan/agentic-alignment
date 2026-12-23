@@ -1,6 +1,7 @@
 """Chronologically ordered surgical steps from operative-note PDFs with Qwen3.5-9B (text only).
 
     aa-note-steps --cases case_e case_b case_a   # -> outputs/<case>/note_steps/v1/{note.txt, steps.json, manifest.json}
+    aa-note-steps --cases case_a --run v2 --prompt extract_v2
 
 Run in the vlm_qwen35 environment. The PDF text is extracted with PyMuPDF (page texts joined by a
 newline) and saved unchanged as note.txt. One request per note with the extract_v1 prompt; the model,
@@ -228,13 +229,16 @@ def extract_case(model, case, prompt, note, note_sha, prompt_sha, meta):
 
 
 def main():
+    global PROMPT_VERSION, PROMPT_FILE
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--cases", nargs="+", required=True)
     p.add_argument("--outputs", default="outputs")
     p.add_argument("--data", default="data")
     p.add_argument("--run", default="v1")
+    p.add_argument("--prompt", default=PROMPT_VERSION, help="prompt version in prompts/ (extract_v2 adds infiltration and packing steps)")
     p.add_argument("--retry-failed", action="store_true", help="rerun cached notes whose status is not ok")
     a = p.parse_args()
+    PROMPT_VERSION, PROMPT_FILE = a.prompt, PROMPT_FILE.with_name(f"{a.prompt}.md")
     run(a.cases, a.outputs, a.data, a.run, a.retry_failed)
 
 
